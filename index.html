@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#FFE566"/>
+<title>Tasky 🎉 — Your Happy Todo Pal!</title>
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Tasky&quot;,&quot;short_name&quot;:&quot;Tasky&quot;,&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23B8EEFF&quot;,&quot;theme_color&quot;:&quot;%23FFE566&quot;}"/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Caveat:wght@700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"/>
+
+<style>
+/* ══════════════════════════════════════════
+   RESET + ROOT
+══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1C1C2E;
+  --white:#FFFFFF;
+  --cream:#FFFBF2;
+  --sky1:#A8EDFF;
+  --sky2:#D6F5FF;
+  --sun:#FFD93D;
+  --coral:#FF6060;
+  --coral2:#FF3D3D;
+  --mint:#52D68A;
+  --mint2:#3DC274;
+  --purple:#C77DFF;
+  --blue:#4CBEFF;
+  --pink:#FF8CB4;
+  --orange:#FF9900;
+  --yellow:#FFE566;
+  --lemon:#FFF176;
+  --teal:#2EC4B6;
+  --red:#FF4444;
+  --STROKE:3px;
+  --RAD:22px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 35%,#FFF9E6 100%);
+  overflow-x:hidden;
+}
+
+/* ══════════════════════════════════════════
+   WOBBLY SVG FILTER (hand-drawn look)
+══════════════════════════════════════════ */
+#filters{position:absolute;width:0;height:0}
+
+/* ══════════════════════════════════════════
+   BG SCENE
+══════════════════════════════════════════ */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+
+/* Sun + rays */
+.sun{
+  position:absolute;top:-20px;right:80px;
+  width:100px;height:100px;
+  background:var(--sun);
+  border-radius:50%;
+  border:var(--STROKE) solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink), 0 0 40px rgba(255,217,61,.6);
+  animation:sunSpin 30s linear infinite;
+}
+.ray{
+  position:absolute;
+  width:14px;height:40px;
+  background:var(--sun);
+  border:2px solid var(--ink);
+  border-radius:999px;
+  top:50%;left:50%;
+  transform-origin:7px -30px;
+}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+
+/* Rainbow */
+.rainbow{
+  position:absolute;
+  top:80px;left:50%;
+  transform:translateX(-50%);
+  width:500px;height:250px;
+  border-radius:250px 250px 0 0;
+  border-top:12px solid #FF6060;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  opacity:.35;
+  animation:rainbowPop 1.2s cubic-bezier(.34,1.56,.64,1) both;
+  pointer-events:none;
+}
+.rainbow::before{
+  content:'';position:absolute;
+  top:-24px;left:-24px;right:-24px;
+  height:calc(100% + 24px);
+  border-radius:inherit;
+  border-top:12px solid #FF9900;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+}
+.rainbow::after{
+  content:'';position:absolute;
+  top:-48px;left:-48px;right:-48px;
+  height:calc(100% + 48px);
+  border-radius:inherit;
+  border-top:12px solid #FFE566;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+}
+@keyframes rainbowPop{0%{opacity:0;transform:translateX(-50%) scaleY(0)}100%{opacity:.35;transform:translateX(-50%) scaleY(1)}}
+
+/* Clouds */
+.cloud{
+  position:absolute;
+  background:var(--white);
+  border-radius:999px;
+  border:var(--STROKE) solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);
+  animation:cloudDrift linear infinite;
+}
+.cloud::before,.cloud::after{
+  content:'';position:absolute;
+  background:var(--white);
+  border-radius:50%;
+  border:var(--STROKE) solid var(--ink);
+}
+.c1{width:130px;height:50px;top:50px;animation-duration:28s;animation-delay:-8s}
+.c1::before{width:55px;height:55px;top:-25px;left:15px}
+.c1::after{width:42px;height:42px;top:-18px;left:65px}
+.c2{width:100px;height:40px;top:130px;animation-duration:38s;animation-delay:-22s}
+.c2::before{width:44px;height:44px;top:-20px;left:12px}
+.c2::after{width:32px;height:32px;top:-13px;left:52px}
+.c3{width:160px;height:60px;top:18px;animation-duration:50s;animation-delay:-40s}
+.c3::before{width:65px;height:65px;top:-30px;left:22px}
+.c3::after{width:50px;height:50px;top:-22px;left:85px}
+@keyframes cloudDrift{from{left:-220px}to{left:110vw}}
+
+/* Grass */
+.grass{
+  position:absolute;bottom:0;left:0;right:0;
+  height:120px;
+  background:linear-gradient(0deg,#5BBF6B,#7DD87F);
+  border-top:4px solid var(--ink);
+}
+.grass::before{
+  content:'';position:absolute;top:-40px;left:-5%;right:-5%;height:80px;
+  background:linear-gradient(0deg,#6BCB77,#90E094);
+  border-radius:50% 50% 0 0 / 80% 80% 0 0;
+  border-top:4px solid var(--ink);
+}
+
+/* Flowers */
+.flower{position:absolute;bottom:100px;font-size:22px;animation:flowerSway 3s ease-in-out infinite}
+@keyframes flowerSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+
+/* Floaties */
+.floatie{
+  position:fixed;
+  font-size:20px;
+  animation:floatRise linear infinite;
+  pointer-events:none;
+  opacity:.65;
+  z-index:0;
+}
+@keyframes floatRise{
+  0%{transform:translateY(0) rotate(0deg) scale(1);opacity:.65}
+  100%{transform:translateY(-100vh) rotate(400deg) scale(.5);opacity:0}
+}
+
+/* ══════════════════════════════════════════
+   WRAPPER
+══════════════════════════════════════════ */
+.wrap{
+  position:relative;z-index:1;
+  max-width:660px;
+  margin:0 auto;
+  padding:0 14px 200px;
+}
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+header{text-align:center;padding:30px 0 22px}
+
+/* Mascot face (CSS-drawn + emoji) */
+.mascot-area{
+  position:relative;display:inline-block;
+  margin-bottom:10px;
+}
+.mascot{
+  font-size:80px;
+  display:block;
+  cursor:pointer;
+  user-select:none;
+  filter:drop-shadow(4px 6px 0 rgba(0,0,0,.18));
+  animation:idleBounce 2.8s cubic-bezier(.36,.07,.19,.97) infinite;
+  transition:filter .2s;
+}
+@keyframes idleBounce{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  25%{transform:translateY(-16px) rotate(4deg) scale(1.06)}
+  60%{transform:translateY(-6px) rotate(-2deg)}
+}
+.mascot:hover{filter:drop-shadow(4px 6px 0 var(--coral)) brightness(1.1)}
+
+.speech-bubble{
+  position:absolute;
+  top:-8px;right:-72px;
+  background:var(--white);
+  border:3px solid var(--ink);
+  border-radius:18px 18px 18px 4px;
+  padding:6px 12px;
+  font-size:12px;font-weight:800;
+  white-space:nowrap;
+  box-shadow:3px 3px 0 var(--ink);
+  opacity:0;
+  transform:scale(0) translateY(8px);
+  transform-origin:bottom left;
+  transition:opacity .2s, transform .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+  color:var(--ink);
+}
+.mascot-area:hover .speech-bubble{opacity:1;transform:scale(1) translateY(0)}
+
+/* Animated rainbow title */
+.site-title{
+  font-family:'Fredoka One',cursive;
+  font-size:62px;
+  letter-spacing:2px;
+  line-height:1;
+  background:linear-gradient(135deg,
+    var(--coral) 0%, var(--orange) 20%,
+    var(--yellow) 40%, var(--mint) 60%,
+    var(--blue) 80%, var(--purple) 100%);
+  background-size:200% 200%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:rainbowShift 4s ease infinite, titleWiggle 5s ease-in-out infinite;
+  -webkit-text-stroke:1px transparent;
+  filter:drop-shadow(3px 3px 0 rgba(0,0,0,.12));
+}
+@keyframes rainbowShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes titleWiggle{
+  0%,100%{transform:skewX(0)}
+  20%{transform:skewX(-2deg)}
+  80%{transform:skewX(2deg)}
+}
+
+.site-sub{
+  font-family:'Caveat',cursive;
+  font-size:22px;
+  color:#555;
+  margin-top:6px;
+  animation:subFloat 4s ease-in-out infinite;
+}
+@keyframes subFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+
+/* Header buttons */
+.hbtns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pill{
+  font-family:'Nunito',sans-serif;
+  font-size:13px;font-weight:800;
+  background:var(--white);
+  border:3px solid var(--ink);
+  border-radius:999px;
+  padding:9px 20px;
+  cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);
+  transition:transform .1s, box-shadow .1s;
+  display:inline-flex;align-items:center;gap:7px;
+  color:var(--ink);text-decoration:none;
+  animation:pillWobble 6s ease-in-out infinite;
+}
+.pill:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink)}
+.pill:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pill.on{background:var(--mint);animation:pillWobble 6s ease-in-out infinite}
+.pill.blocked{background:#FFD0D0}
+.pill.yellow{background:var(--yellow)}
+@keyframes pillWobble{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.pill:hover{transform:translate(-3px,-3px) rotate(0deg)!important;box-shadow:7px 7px 0 var(--ink)}
+
+/* Notification status bar */
+.notif-bar{
+  background:var(--white);
+  border:3px solid var(--ink);
+  border-radius:14px;
+  padding:10px 16px;
+  margin-top:14px;
+  font-size:12px;font-weight:800;
+  color:#777;
+  box-shadow:3px 3px 0 var(--ink);
+  display:none;
+  text-align:center;
+}
+
+/* ══════════════════════════════════════════
+   FORM CARD
+══════════════════════════════════════════ */
+.form-card{
+  background:var(--white);
+  border:4px solid var(--ink);
+  border-radius:30px;
+  box-shadow:8px 8px 0 var(--ink);
+  padding:8px 24px 24px;
+  margin-bottom:26px;
+  position:relative;
+  overflow:hidden;
+  animation:popIn .6s cubic-bezier(.34,1.56,.64,1);
+}
+/* Rainbow top stripe */
+.form-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:10px;
+  background:repeating-linear-gradient(90deg,
+    var(--coral) 0 18%,
+    var(--orange) 18% 36%,
+    var(--yellow) 36% 54%,
+    var(--mint) 54% 72%,
+    var(--blue) 72% 90%,
+    var(--purple) 90% 100%);
+}
+@keyframes popIn{
+  0%{opacity:0;transform:scale(.5) rotate(-5deg) translateY(30px)}
+  70%{transform:scale(1.04) rotate(1deg)}
+  100%{opacity:1;transform:scale(1) rotate(0) translateY(0)}
+}
+.form-title{
+  font-family:'Fredoka One',cursive;
+  font-size:22px;color:var(--ink);
+  margin:18px 0 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.form-title span{
+  animation:starSpin 3s linear infinite;
+  display:inline-block;
+}
+@keyframes starSpin{to{transform:rotate(360deg)}}
+
+.inp{
+  width:100%;
+  background:#FAFAFA;
+  border:3px solid var(--ink);
+  border-radius:15px;
+  padding:13px 16px;
+  font-size:15px;
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  color:var(--ink);
+  outline:none;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s, border-color .15s;
+  margin-bottom:12px;
+  display:block;
+}
+.inp:focus{
+  border-color:var(--coral);
+  box-shadow:3px 3px 0 var(--coral);
+  transform:translate(-2px,-2px) scale(1.01);
+  background:var(--white);
+}
+.inp::placeholder{color:#CCC;font-weight:600}
+input[type="date"],input[type="time"]{color-scheme:light;-webkit-appearance:none}
+.row{display:flex;gap:12px}
+.row .inp{flex:1;margin-bottom:0}
+
+.add-btn{
+  width:100%;margin-top:14px;
+  padding:16px 20px;
+  background:linear-gradient(135deg,var(--coral),var(--orange));
+  border:3px solid var(--ink);
+  border-radius:18px;
+  font-family:'Fredoka One',cursive;
+  font-size:22px;
+  color:var(--white);
+  cursor:pointer;
+  box-shadow:6px 6px 0 var(--ink);
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  position:relative;overflow:hidden;
+  text-shadow:1px 1px 0 rgba(0,0,0,.2);
+}
+.add-btn::before{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+  border-radius:inherit;
+}
+.add-btn:hover:not(:disabled){transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.add-btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.add-btn:disabled{background:#DDD;color:#BBB;cursor:not-allowed;box-shadow:3px 3px 0 #CCC;transform:none}
+.add-btn .rocket{display:inline-block;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.add-btn:hover:not(:disabled) .rocket{transform:rotate(-45deg) scale(1.4) translateY(-4px)}
+
+/* ══════════════════════════════════════════
+   TASK LIST
+══════════════════════════════════════════ */
+.sec-head{
+  font-family:'Fredoka One',cursive;
+  font-size:22px;color:var(--ink);
+  margin:4px 0 14px;
+  display:flex;align-items:center;gap:10px;
+}
+.badge{
+  background:var(--yellow);
+  border:3px solid var(--ink);
+  border-radius:999px;
+  padding:2px 13px;
+  font-size:13px;font-weight:900;
+  box-shadow:2px 2px 0 var(--ink);
+  font-family:'Nunito',sans-serif;
+  display:inline-block;
+  animation:badgePop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes badgePop{0%{transform:scale(0)}100%{transform:scale(1)}}
+
+/* ══════════════════════════════════════════
+   TASK CARD
+══════════════════════════════════════════ */
+.card{
+  background:var(--white);
+  border:3px solid var(--ink);
+  border-radius:var(--RAD);
+  padding:15px 15px 13px 16px;
+  margin-bottom:12px;
+  display:flex;gap:12px;align-items:flex-start;
+  position:relative;overflow:hidden;
+  animation:cardIn .45s cubic-bezier(.34,1.56,.64,1);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+}
+.card:not(.done-card):hover{transform:translate(-4px,-4px) rotate(-.5deg);filter:brightness(1.01)}
+@keyframes cardIn{
+  0%{opacity:0;transform:translateX(-50px) scale(.8) rotate(-4deg)}
+  70%{transform:translateX(4px) scale(1.02) rotate(.5deg)}
+  100%{opacity:1;transform:translateX(0) scale(1) rotate(0)}
+}
+.card.removing{animation:cardOut .4s cubic-bezier(.55,.06,.68,.19) forwards!important}
+@keyframes cardOut{
+  0%{opacity:1;transform:scale(1) rotate(0)}
+  40%{transform:scale(1.08) rotate(4deg)}
+  100%{opacity:0;transform:scale(.1) rotate(-20deg) translateX(80px) translateY(-30px)}
+}
+.card.done-card{opacity:.6}
+.card.done-card:hover{transform:none!important}
+
+/* Colour themes per card */
+.t0{box-shadow:5px 5px 0 var(--coral)}.t0:not(.done-card):hover{box-shadow:8px 8px 0 var(--coral)}
+.t1{box-shadow:5px 5px 0 var(--blue)}.t1:not(.done-card):hover{box-shadow:8px 8px 0 var(--blue)}
+.t2{box-shadow:5px 5px 0 var(--purple)}.t2:not(.done-card):hover{box-shadow:8px 8px 0 var(--purple)}
+.t3{box-shadow:5px 5px 0 var(--orange)}.t3:not(.done-card):hover{box-shadow:8px 8px 0 var(--orange)}
+.t4{box-shadow:5px 5px 0 var(--teal)}.t4:not(.done-card):hover{box-shadow:8px 8px 0 var(--teal)}
+.done-card{box-shadow:2px 2px 0 #CCC!important}
+
+/* Left stripe */
+.stripe{
+  position:absolute;left:0;top:0;bottom:0;width:8px;
+  border-radius:5px 0 0 5px;
+  transition:width .2s;
+}
+.card:not(.done-card):hover .stripe{width:12px}
+.t0 .stripe{background:var(--coral)}
+.t1 .stripe{background:var(--blue)}
+.t2 .stripe{background:var(--purple)}
+.t3 .stripe{background:var(--orange)}
+.t4 .stripe{background:var(--teal)}
+
+/* Sticker in corner */
+.sticker{
+  position:absolute;
+  top:-4px;right:10px;
+  font-size:22px;
+  animation:stickerJiggle 4s ease-in-out infinite;
+  filter:drop-shadow(1px 2px 0 rgba(0,0,0,.12));
+}
+@keyframes stickerJiggle{
+  0%,100%{transform:rotate(-6deg) scale(1)}
+  30%{transform:rotate(6deg) scale(1.1)}
+  60%{transform:rotate(-3deg) scale(1.05)}
+}
+
+/* Checkbox */
+.cbx{
+  width:34px;height:34px;flex-shrink:0;
+  border:3px solid var(--ink);
+  border-radius:11px;
+  background:var(--cream);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), background .15s;
+  box-shadow:3px 3px 0 var(--ink);
+  user-select:none;
+  margin-top:1px;
+}
+.cbx:hover{transform:scale(1.22) rotate(-8deg)}
+.cbx.on{
+  background:var(--mint);
+  animation:cbxPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes cbxPop{
+  0%{transform:scale(0) rotate(-30deg)}
+  60%{transform:scale(1.28) rotate(8deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+
+/* Content */
+.cbody{flex:1;min-width:0}
+.tname{
+  font-size:16px;font-weight:800;
+  color:var(--ink);
+  word-break:break-word;
+  line-height:1.35;
+  margin-bottom:5px;
+  transition:color .2s;
+}
+.tname.x{text-decoration:line-through;color:#B0B0B0}
+.tmeta{
+  font-size:12px;font-weight:700;
+  color:#999;
+  display:flex;align-items:center;gap:6px;
+  flex-wrap:wrap;
+  margin-bottom:5px;
+}
+
+/* Countdown tag */
+.cdt{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:800;
+  padding:3px 11px;
+  border-radius:999px;
+  border:2px solid var(--ink);
+  font-family:'Nunito',sans-serif;
+  white-space:nowrap;
+  transition:background .3s;
+}
+.cdt.g{background:var(--mint);color:var(--ink)}
+.cdt.a{background:var(--yellow);color:var(--ink);animation:pulse 1s infinite}
+.cdt.r{background:var(--coral);color:#fff;animation:pulse .5s infinite}
+.cdt.d{background:#EEE;color:#AAA;border-color:#DDD;animation:none}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+
+/* Action buttons */
+.acts{display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+.ibtn{
+  width:36px;height:36px;
+  border:2.5px solid var(--ink);
+  border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;
+  cursor:pointer;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s;
+  background:var(--white);
+  box-shadow:2px 2px 0 var(--ink);
+  user-select:none;
+  text-decoration:none;
+}
+.ibtn:hover{transform:translate(-1px,-2px) scale(1.12);box-shadow:3px 4px 0 var(--ink)}
+.ibtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+.ibtn.wa{background:#DCFFE8}
+.ibtn.del{background:#FFE4E4}
+
+/* ══════════════════════════════════════════
+   EMPTY STATE
+══════════════════════════════════════════ */
+.empty{text-align:center;padding:44px 0;animation:popIn .6s ease}
+.emj{font-size:72px;display:block;margin-bottom:12px;animation:idleBounce 2.8s infinite}
+.et{font-family:'Fredoka One',cursive;font-size:26px;color:#C8C8C8;margin-bottom:6px}
+.es{font-family:'Caveat',cursive;font-size:18px;color:#D0D0D0}
+
+/* ══════════════════════════════════════════
+   DIVIDER
+══════════════════════════════════════════ */
+.div{
+  display:flex;align-items:center;gap:12px;
+  margin:26px 0 16px;
+  font-size:13px;font-weight:800;color:#BBB;
+}
+.div::before,.div::after{
+  content:'';flex:1;height:3px;
+  background:repeating-linear-gradient(90deg,
+    #EEE 0,#EEE 8px,transparent 8px,transparent 16px);
+}
+
+/* ══════════════════════════════════════════
+   CONFETTI PARTICLES
+══════════════════════════════════════════ */
+.conf{
+  position:fixed;pointer-events:none;z-index:9999;
+  animation:confDrop linear forwards;
+}
+@keyframes confDrop{
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:0;transform:translateY(260px) rotate(800deg)}
+}
+
+/* ══════════════════════════════════════════
+   IN-APP ALERT (backup for when browser notif is blocked)
+══════════════════════════════════════════ */
+.inapp-alert{
+  position:fixed;top:16px;left:50%;
+  transform:translateX(-50%) translateY(-120px);
+  background:var(--white);
+  border:4px solid var(--coral);
+  border-radius:22px;
+  box-shadow:6px 6px 0 var(--ink);
+  padding:14px 22px;
+  z-index:10001;
+  max-width:320px;width:90%;
+  text-align:center;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  font-family:'Nunito',sans-serif;
+}
+.inapp-alert.show{transform:translateX(-50%) translateY(0)}
+.inapp-alert .ia-title{
+  font-family:'Fredoka One',cursive;
+  font-size:18px;color:var(--coral);
+  margin-bottom:4px;
+}
+.inapp-alert .ia-body{font-size:13px;font-weight:700;color:var(--ink)}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:var(--ink);color:var(--white);
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;
+  padding:12px 22px;
+  border-radius:999px;
+  border:3px solid var(--yellow);
+  box-shadow:0 6px 24px rgba(0,0,0,.25);
+  z-index:10000;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(max-width:480px){
+  .site-title{font-size:44px}
+  .mascot{font-size:62px}
+  .row{flex-direction:column}
+  .acts{flex-direction:row}
+  .add-btn{font-size:18px;padding:14px}
+}
+
+/* Focus style for accessibility */
+:focus-visible{outline:3px dashed var(--coral);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<!-- SVG FILTER for wobble effect (unused for now but available) -->
+<svg id="filters" style="position:absolute;width:0;height:0">
+  <defs>
+    <filter id="wobble">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="2" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- BACKGROUND -->
+<div class="bg">
+  <div class="sun" id="sun-el"></div>
+  <div class="rainbow"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="grass"></div>
+</div>
+
+<!-- IN-APP ALERT -->
+<div class="inapp-alert" id="inapp">
+  <div class="ia-title" id="ia-title">⏰ Reminder!</div>
+  <div class="ia-body" id="ia-body"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">yay!</div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="mascot-area" style="position:relative;display:inline-block;margin-bottom:10px">
+      <span class="mascot" id="mascot">🦄</span>
+      <div class="speech-bubble" id="speech">Click me! 🥳</div>
+    </div>
+    <h1 class="site-title">Tasky!</h1>
+    <p class="site-sub">Your cheerful lil' task buddy 🌈✨</p>
+
+    <div class="hbtns">
+      <button class="pill" id="notif-btn">🔔 Enable Reminders</button>
+      <button class="pill yellow" id="test-btn" style="display:none">⚡ Test Notification</button>
+    </div>
+
+    <div class="notif-bar" id="notif-bar"></div>
+  </header>
+
+  <!-- ADD TASK FORM -->
+  <div class="form-card">
+    <div class="form-title">✏️ Add a task <span>✨</span></div>
+    <input class="inp" type="text" id="tname" placeholder="What do you gotta do? 😊" maxlength="100" autocomplete="off"/>
+    <div class="row">
+      <input class="inp" type="date" id="tdate" style="margin-bottom:0"/>
+      <input class="inp" type="time" id="ttime" style="margin-bottom:0"/>
+    </div>
+    <button class="add-btn" id="add-btn" disabled>
+      Let's Goo! <span class="rocket">🚀</span>
+    </button>
+  </div>
+
+  <!-- PENDING -->
+  <div class="sec-head">
+    📋 Up Next &nbsp;<span class="badge" id="pc">0</span>
+  </div>
+  <div id="tlist"></div>
+  <div class="empty" id="empty">
+    <span class="emj">🌻</span>
+    <div class="et">Nothing here yet!</div>
+    <div class="es">Add something above to get started ⬆️</div>
+  </div>
+
+  <!-- DONE -->
+  <div id="done-sec" style="display:none">
+    <div class="div">🎊 Completed 🎊</div>
+    <div class="sec-head" style="color:#BBB">
+      ✅ Crushed! &nbsp;<span class="badge" style="background:#EEE;color:#AAA;border-color:#DDD" id="dc">0</span>
+    </div>
+    <div id="dlist"></div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ════════════════════════════════════════════
+//  STATE & CONSTANTS
+// ════════════════════════════════════════════
+let tasks    = JSON.parse(localStorage.getItem('tasky-tasks')    || '[]');
+let notified = JSON.parse(localStorage.getItem('tasky-notified') || '{}');
+
+const THEMES   = ['t0','t1','t2','t3','t4'];
+const STICKERS = ['🌟','🍀','🔥','💎','⚡','🎯','🌈','🍉','🦋','🎸','🍭','🦖'];
+const MASCOTS  = ['🦄','🐸','🐼','🦊','🐙','🦋','🐻','🤠','🦖','🐬','🎪','🧸'];
+const QUIPS    = ['YOU GOT THIS! 💪','SLAY IT! 🔥','SUPERSTAR! ⭐','YAYYY! 🎉','LET\'S GO! 🚀','LEGEND! 🏆','ON FIRE! 🔥','AMAZING! 🌈'];
+const CONF_C   = ['#FF6060','#FFE566','#52D68A','#C77DFF','#4CBEFF','#FF8CB4','#FF9900','#2EC4B6'];
+
+// ════════════════════════════════════════════
+//  FLOATIES
+// ════════════════════════════════════════════
+['🌸','⭐','💫','🌼','🎈','🍬','✨','🌺','🦋','🍡'].forEach((e,i)=>{
+  const d = document.createElement('div');
+  d.className = 'floatie';
+  d.textContent = e;
+  d.style.cssText = `
+    left:${4 + i*9.5}vw;
+    bottom:${Math.random()*15}vh;
+    animation-duration:${9 + Math.random()*12}s;
+    animation-delay:-${Math.random()*14}s;
+    font-size:${15+Math.floor(Math.random()*13)}px;
+  `;
+  document.querySelector('.bg').appendChild(d);
+});
+
+// Flowers
+['🌻','🌷','🌼','🌸'].forEach((f,i)=>{
+  const d = document.createElement('div');
+  d.className = 'flower';
+  d.textContent = f;
+  d.style.cssText = `left:${8+i*22}%;animation-delay:-${i*0.8}s;font-size:${20+i*2}px`;
+  document.querySelector('.bg').appendChild(d);
+});
+
+// Sun rays
+const sunEl = document.getElementById('sun-el');
+for(let i=0;i<8;i++){
+  const r = document.createElement('div');
+  r.className = 'ray';
+  r.style.transform = `translateX(-50%) rotate(${i*45}deg)`;
+  r.style.left = '50%';
+  sunEl.appendChild(r);
+}
+
+// ════════════════════════════════════════════
+//  MASCOT
+// ════════════════════════════════════════════
+let mi = 0;
+const mEl = document.getElementById('mascot');
+const spEl = document.getElementById('speech');
+mEl.addEventListener('click', function(){
+  mi = (mi + 1) % MASCOTS.length;
+  this.textContent = MASCOTS[mi];
+  spEl.textContent = QUIPS[Math.floor(Math.random()*QUIPS.length)];
+  const r = this.getBoundingClientRect();
+  burst(r.left + 40, r.top + 40, 20);
+});
+
+// ════════════════════════════════════════════
+//  SERVICE WORKER REGISTRATION
+// ════════════════════════════════════════════
+let swReady = false;
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    swReady = true;
+    console.log('✅ SW registered');
+  }).catch(e => console.warn('SW failed:', e));
+}
+
+function syncSW(){
+  if(!swReady || !navigator.serviceWorker.controller) return;
+  navigator.serviceWorker.controller.postMessage({type:'SYNC_TASKS', tasks});
+}
+
+// ════════════════════════════════════════════
+//  NOTIFICATIONS — MULTI-STRATEGY
+// ════════════════════════════════════════════
+const notifBtn  = document.getElementById('notif-btn');
+const testBtn   = document.getElementById('test-btn');
+const notifBar  = document.getElementById('notif-bar');
+const activeTimers = {}; // id -> timerId
+
+function updateNotifUI(){
+  const p = Notification.permission;
+  if(p === 'granted'){
+    notifBtn.textContent = '🔔 Reminders ON!';
+    notifBtn.className = 'pill on';
+    testBtn.style.display = 'inline-flex';
+    notifBar.style.display = 'none';
+  } else if(p === 'denied'){
+    notifBtn.textContent = '🔕 Blocked — See Tips';
+    notifBtn.className = 'pill blocked';
+    notifBar.style.display = 'block';
+    notifBar.innerHTML = '⚠️ <b>Notifications are blocked.</b> In your browser: go to <b>Settings → Site Settings → Notifications</b> and allow this site. On phone: allow in <b>App Settings → Notifications</b>.';
+  } else {
+    notifBtn.textContent = '🔔 Enable Reminders';
+    notifBtn.className = 'pill';
+    notifBar.style.display = 'none';
+  }
+}
+updateNotifUI();
+
+notifBtn.addEventListener('click', async () => {
+  if(Notification.permission !== 'default') return;
+  const p = await Notification.requestPermission();
+  updateNotifUI();
+  if(p === 'granted'){
+    new Notification('👋 Tasky here!', {
+      body: "Reminders are ON! I'll ping you 30 min before each task. 🎯",
+      icon: 'https://em-content.zobj.net/source/google/387/alarm-clock_23f0.png',
+    });
+    scheduleAll();
+    syncSW();
+    showToast('🔔 Reminders enabled! Woohoo!');
+  }
+});
+
+testBtn.addEventListener('click', () => {
+  if(Notification.permission === 'granted'){
+    new Notification('⚡ Test from Tasky!', {
+      body: 'Notifications are working perfectly! 🎉 You\'ll get pinged 30 min before each task.',
+    });
+    showToast('⚡ Test sent! Did you see it?');
+  }
+});
+
+// ── Schedule a SINGLE task (setTimeout strategy) ────
+function scheduleOne(task){
+  if(task.done || notified[task.id]) return;
+  clearTimeout(activeTimers[task.id]);
+
+  const fireAt = new Date(task.datetime).getTime(); // fire AT due time
+  const delay  = fireAt - Date.now();
+
+  if(delay <= 0) return; // already past
+  if(delay > 48 * 60 * 60 * 1000) return; // too far (>48h)
+
+  activeTimers[task.id] = setTimeout(() => {
+    fireReminder(task);
+  }, delay);
+}
+
+function scheduleAll(){
+  tasks.forEach(scheduleOne);
+}
+
+function fireReminder(task){
+  if(notified[task.id]) return;
+  notified[task.id] = true;
+  localStorage.setItem('tasky-notified', JSON.stringify(notified));
+
+  if(Notification.permission === 'granted'){
+    new Notification('⏰ Time is up — Tasky!', {
+      body: `"${task.name}" is due RIGHT NOW! Go go go! 🚀`,
+      icon: 'https://em-content.zobj.net/source/google/387/alarm-clock_23f0.png',
+      requireInteraction: true,
+      vibrate: [200, 100, 200],
+    });
+  }
+
+  // Always show in-app alert (visible even if browser notif blocked)
+  showInApp(`⏰ Time's up!`, `"${task.name}" is due RIGHT NOW! 🚀`);
+}
+
+// ── Polling fallback: check every 45s ───────────────
+// Catches cases where setTimeout was throttled by browser
+setInterval(() => {
+  const now = Date.now();
+  tasks.forEach(task => {
+    if(task.done || notified[task.id]) return;
+    const fireAt = new Date(task.datetime).getTime(); // exact due time
+    // Fire within a 50s window around the due time
+    if(now >= fireAt && now <= fireAt + 50000){
+      fireReminder(task);
+    }
+  });
+}, 45000);
+
+// Schedule all on page load
+scheduleAll();
+
+// ════════════════════════════════════════════
+//  IN-APP ALERT
+// ════════════════════════════════════════════
+let inappTimer;
+function showInApp(title, body){
+  const el = document.getElementById('inapp');
+  document.getElementById('ia-title').textContent = title;
+  document.getElementById('ia-body').textContent  = body;
+  el.classList.add('show');
+  clearTimeout(inappTimer);
+  inappTimer = setTimeout(() => el.classList.remove('show'), 8000);
+}
+
+// ════════════════════════════════════════════
+//  SAVE
+// ════════════════════════════════════════════
+function save(){
+  localStorage.setItem('tasky-tasks',    JSON.stringify(tasks));
+  localStorage.setItem('tasky-notified', JSON.stringify(notified));
+  syncSW();
+}
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function fmt(dt){
+  return new Date(dt).toLocaleString('en-IN',{
+    day:'2-digit', month:'short', year:'numeric',
+    hour:'2-digit', minute:'2-digit', hour12:true
+  });
+}
+
+function getCD(dt){
+  const ms = new Date(dt).getTime() - Date.now();
+  if(ms < 0) return {text:'Overdue 😬', cls:'r'};
+  const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  let text;
+  if(h > 24)      text = `${Math.floor(h/24)}d ${h%24}h`;
+  else if(h > 0)  text = `${h}h ${m}m`;
+  else if(m > 0)  text = `${m}m ${sec}s`;
+  else            text = `${sec}s`;
+  const cls = h < 1 ? (m < 10 ? 'r' : 'a') : 'g';
+  return {text: '⏱ ' + text, cls};
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function waLink(name, dt){
+  const msg = encodeURIComponent(
+    `⏰ Reminder from Tasky!\n\nTask: "${name}"\nDue: ${new Date(dt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})}\n\nYou've got this! 🚀 — Tasky App`
+  );
+  return `https://wa.me/?text=${msg}`;
+}
+
+// ════════════════════════════════════════════
+//  CONFETTI
+// ════════════════════════════════════════════
+function burst(x, y, n=24){
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className = 'conf';
+    const size = 7 + Math.floor(Math.random()*9);
+    const dur  = (.8 + Math.random()*.7).toFixed(2);
+    p.style.cssText = `
+      left:${x + (Math.random()-.5)*80}px;
+      top:${y + (Math.random()-.5)*40}px;
+      width:${size}px; height:${size}px;
+      background:${CONF_C[Math.floor(Math.random()*CONF_C.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${dur}s;
+      animation-delay:${(Math.random()*.15).toFixed(2)}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), parseFloat(dur)*1000 + 300);
+  }
+}
+
+// ════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════
+let toastTid;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTid);
+  toastTid = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════
+function render(){
+  const pending = tasks.filter(t=>!t.done);
+  const done    = tasks.filter(t=> t.done);
+
+  document.getElementById('pc').textContent = pending.length;
+  document.getElementById('dc').textContent = done.length;
+  document.getElementById('empty').style.display    = pending.length ? 'none' : 'block';
+  document.getElementById('done-sec').style.display = done.length   ? 'block' : 'none';
+
+  renderList('tlist', pending, false);
+  renderList('dlist', done,    true);
+}
+
+function renderList(id, list, isDone){
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  list.forEach((task, i) => {
+    const ci = (task.colorIdx ?? i) % THEMES.length;
+    const {text, cls} = isDone ? {text:'Done ✓', cls:'d'} : getCD(task.datetime);
+    const sticker = STICKERS[(task.colorIdx ?? i) % STICKERS.length];
+
+    const card = document.createElement('div');
+    card.className = `card ${isDone ? 'done-card' : THEMES[ci]}`;
+    card.dataset.id = task.id;
+    card.innerHTML = `
+      <div class="stripe"></div>
+      <div class="sticker">${sticker}</div>
+      <div class="cbx ${isDone?'on':''}" data-action="check" data-id="${task.id}">
+        ${isDone?'✓':''}
+      </div>
+      <div class="cbody">
+        <div class="tname ${isDone?'x':''}">${esc(task.name)}</div>
+        <div class="tmeta">📅 ${fmt(task.datetime)}</div>
+        <span class="cdt ${cls}">${text}</span>
+      </div>
+      <div class="acts">
+        <a class="ibtn wa" href="${waLink(task.name, task.datetime)}"
+           target="_blank" rel="noreferrer" title="Send WhatsApp reminder">💬</a>
+        <div class="ibtn del" data-action="delete" data-id="${task.id}" title="Delete">🗑️</div>
+      </div>
+    `;
+    el.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════════════
+//  EVENT DELEGATION
+// ════════════════════════════════════════════
+document.addEventListener('click', e => {
+  const action = e.target.dataset.action;
+  const id     = e.target.dataset.id;
+  if(!action || !id) return;
+
+  if(action === 'check'){
+    const i = tasks.findIndex(t => t.id === id);
+    if(i === -1) return;
+    tasks[i].done = !tasks[i].done;
+    if(tasks[i].done){
+      const r = e.target.getBoundingClientRect();
+      burst(r.left + 17, r.top + 17, 30);
+      showToast('🎉 Crushed it! You absolute legend!');
+    }
+    save(); render();
+  }
+
+  if(action === 'delete'){
+    const card = document.querySelector(`.card[data-id="${id}"]`);
+    if(card){
+      card.classList.add('removing');
+      setTimeout(()=>{
+        tasks = tasks.filter(t => t.id !== id);
+        delete notified[id];
+        clearTimeout(activeTimers[id]);
+        save(); render();
+      }, 420);
+    }
+    showToast('🗑️ Poof! Gone!');
+  }
+});
+
+// ════════════════════════════════════════════
+//  FORM
+// ════════════════════════════════════════════
+const nameEl = document.getElementById('tname');
+const dateEl = document.getElementById('tdate');
+const timeEl = document.getElementById('ttime');
+const addBtn = document.getElementById('add-btn');
+
+// Set min date to today
+dateEl.min = new Date().toISOString().slice(0,10);
+
+function checkReady(){
+  addBtn.disabled = !(nameEl.value.trim() && dateEl.value && timeEl.value);
+}
+nameEl.addEventListener('input',  checkReady);
+dateEl.addEventListener('change', checkReady);
+timeEl.addEventListener('change', checkReady);
+nameEl.addEventListener('keydown', e => { if(e.key==='Enter') addBtn.click(); });
+
+addBtn.addEventListener('click', () => {
+  if(addBtn.disabled) return;
+  const task = {
+    id:         Date.now().toString(),
+    name:       nameEl.value.trim(),
+    datetime:   `${dateEl.value}T${timeEl.value}`,
+    done:       false,
+    colorIdx:   tasks.length % THEMES.length,
+  };
+
+  // Validate not in the past
+  if(new Date(task.datetime) < new Date()){
+    showToast('⏰ Pick a future date/time!');
+    return;
+  }
+
+  tasks.push(task);
+  tasks.sort((a,b) => new Date(a.datetime) - new Date(b.datetime));
+  save();
+  scheduleOne(task);
+
+  // Clear form
+  nameEl.value = '';
+  dateEl.value = '';
+  timeEl.value = '';
+  checkReady();
+
+  render();
+
+  const r = addBtn.getBoundingClientRect();
+  burst(r.left + r.width/2, r.top + 10, 28);
+  showToast('🚀 Task added! You got this!');
+});
+
+// ════════════════════════════════════════════
+//  LIVE COUNTDOWN TICK (every second)
+// ════════════════════════════════════════════
+setInterval(()=>{
+  document.querySelectorAll('.cdt:not(.d)').forEach(el => {
+    const card = el.closest('.card');
+    if(!card) return;
+    const task = tasks.find(t => t.id === card.dataset.id);
+    if(!task || task.done) return;
+    const {text, cls} = getCD(task.datetime);
+    el.textContent = text;
+    el.className   = `cdt ${cls}`;
+  });
+}, 1000);
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+render();
+
+// Sync SW once controller is ready (it might not be on first load)
+navigator.serviceWorker?.ready.then(() => syncSW());
+</script>
+</body>
+</html>
